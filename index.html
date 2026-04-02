@@ -498,6 +498,44 @@
             to { transform: rotate(360deg); }
         }
 
+        .music-btn {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 50;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(8, 10, 35, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #fff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 179, 71, 0.4);
+            box-shadow: 0 4px 20px rgba(255, 179, 71, 0.2);
+        }
+
+        .music-btn.playing {
+            animation: musicPulse 1.5s ease-in-out infinite;
+            border-color: rgba(255, 179, 71, 0.5);
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.3); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 179, 71, 0); }
+        }
+
         .water-reflection {
             position: fixed;
             bottom: 0;
@@ -513,20 +551,137 @@
             pointer-events: none;
         }
 
-        @media (max-width: 600px) {
-            .main-text { font-size: 1.6rem; }
-            .card { padding: 2rem 1.5rem; margin: 1rem; }
-            .straw-hat { width: 90px; height: 55px; }
-            .hat-top { width: 52px; height: 34px; }
-            .hat-band { width: 56px; height: 9px; }
-            .hat-brim { width: 90px; height: 14px; }
-            .btn { padding: 12px 30px; font-size: 0.95rem; }
-            .going-merry { height: 90px; }
-            .moon { width: 50px; height: 50px; top: 4%; right: 8%; }
+        /* Entry screen */
+        .entry-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: linear-gradient(180deg, #050520 0%, #0a0a3a 40%, #1a1060 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .entry-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .entry-screen .entry-hat {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: floatHat 3s ease-in-out infinite;
+        }
+
+        .entry-screen .entry-title {
+            font-family: 'Pirata One', cursive;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .entry-screen .entry-sub {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95rem;
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* Mobile block screen */
+        .mobile-block {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(180deg, #050520 0%, #0a0a3a 40%, #1a1060 100%);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .mobile-block .block-emoji {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: shakeLuffy 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes shakeLuffy {
+            0% { transform: rotate(-5deg); }
+            100% { transform: rotate(5deg); }
+        }
+
+        .mobile-block .block-title {
+            font-family: 'Pirata One', cursive;
+            font-size: 2rem;
+            color: #e8456b;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(232, 69, 107, 0.4);
+        }
+
+        .mobile-block .block-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            max-width: 340px;
+        }
+
+        .mobile-block .block-text strong {
+            color: #ffb347;
+        }
+
+        .mobile-block .block-sub {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px), (pointer: coarse) {
+            .mobile-block { display: flex; }
+            .scene, .ship-container, .ocean, .ocean-floor,
+            .water-reflection, .sparkles, .compass, .moon,
+            .stars, .clouds { display: none !important; }
         }
     </style>
 </head>
 <body>
+
+    <div class="entry-screen" id="entryScreen" onclick="enterSite()">
+        <div class="entry-hat">🏴‍☠️</div>
+        <div class="entry-title">Uma aventura te espera...</div>
+        <div class="entry-sub">clique para embarcar ⚓</div>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="one-piece_opening-1-we-are.mp3" type="audio/mpeg">
+    </audio>
+
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="We Are! ♪">🔇</button>
+
+    <div class="mobile-block">
+        <div class="block-emoji">🚨☠️</div>
+        <div class="block-title">Eiii, tá roubando?!</div>
+        <p class="block-text">
+            Esse tesouro só pode ser aberto no <strong>computador</strong>, pirata! 🖥️
+            <br><br>
+            Vai lá, abre no PC que tem uma aventura te esperando... ⚓
+        </p>
+        <div class="block-sub">🏴‍☠️ ordem do capitão 🏴‍☠️</div>
+    </div>
 
     <div class="moon"></div>
 
@@ -597,6 +752,29 @@
     <div class="compass">🧭</div>
 
     <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        bgMusic.volume = 0.4;
+
+        function enterSite() {
+            bgMusic.play();
+            musicBtn.textContent = '🎵';
+            musicBtn.classList.add('playing');
+            document.getElementById('entryScreen').classList.add('hidden');
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.textContent = '🎵';
+                musicBtn.classList.add('playing');
+            } else {
+                bgMusic.pause();
+                musicBtn.textContent = '🔇';
+                musicBtn.classList.remove('playing');
+            }
+        }
+
         const starsEl = document.getElementById('stars');
         for (let i = 0; i < 100; i++) {
             const star = document.createElement('div');
